@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Spot the Phish: phishing awareness training</title>
+<style>
+:root{--bg:#eef3f6;--card:#fff;--ink:#142a3a;--line:#c9d6de;--sea:#0b6e78;--bad:#b3261e;--good:#1d7a43;--flag:#ffe27a}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 system-ui,sans-serif}
+main{max-width:640px;margin:auto;padding:20px}
+h1{font:700 2.4rem/1.15 Georgia,serif;margin:16px 0 8px}
+h2{font:700 1.4rem Georgia,serif;margin:40px 0 8px}
+.mail{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px;overflow-wrap:anywhere}
+mark{background:var(--flag);padding:0 3px}
+li{margin-bottom:6px}
+.q{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px;margin:12px 0}
+button{display:block;width:100%;text-align:left;font:inherit;margin-top:8px;padding:10px 12px;border:1px solid var(--sea);background:#fff;color:var(--ink);border-radius:8px;cursor:pointer}
+button.right{background:var(--good);border-color:var(--good);color:#fff}
+button.wrong{background:var(--bad);border-color:var(--bad);color:#fff}
+#score{font-weight:700;font-size:1.2rem}
+</style>
+</head>
+<body>
+<main>
+<h1>Spot the phish before you click</h1>
+<p>Phishing is a fake message or website made to steal your passwords, OTPs or money.</p>
+
+<h2>A phishing email, marked up</h2>
+<div class="mail">
+<p>From: SBI Support &lt;<mark>alerts@sbi-kyc-verify.example</mark>&gt;<br>
+Subject: <mark>Account blocks in 2 hours!</mark></p>
+<p><mark>Dear Customer</mark>, your KYC has expired. <mark>Click here and enter your OTP</mark> to continue.</p>
+</div>
+<p>This is a made-up sample. The warning signs are a strange sender address, false urgency, a generic greeting and a request for an OTP.</p>
+
+<h2>Fake websites</h2>
+<ul>
+<li>Read the domain carefully: <b>amaz0n-offers.example</b> is not Amazon.</li>
+<li>A padlock (HTTPS) only means the connection is encrypted. Phishing sites can have it too.</li>
+<li>Type the address yourself or use the official app.</li>
+</ul>
+
+<h2>Social engineering tricks</h2>
+<ul>
+<li><b>Urgency:</b> "Act now or your account closes."</li>
+<li><b>Authority:</b> someone claims to be from your bank, college or the police.</li>
+<li><b>Reward:</b> prizes, refunds, job offers with a "registration fee".</li>
+<li><b>Familiarity:</b> a "friend" on a new number asks for money.</li>
+<li><b>Channels:</b> SMS (smishing), phone calls (vishing) and QR codes.</li>
+</ul>
+
+<h2>Real cases</h2>
+<p><b>Google and Facebook, 2013 to 2015:</b> a man sent fake invoices posing as a hardware supplier, and the companies paid over $100 million.</p>
+<p><b>Twitter, 2020:</b> attackers phoned employees, tricked them into giving access, and hijacked famous accounts to push a Bitcoin scam.</p>
+
+<h2>Stay safe</h2>
+<ul>
+<li>Never share OTPs, PINs or passwords.</li>
+<li>Turn on two-factor authentication and use a different password for each account.</li>
+<li>Verify through an official number or app, not the one in the message.</li>
+<li>In India, if you lose money call <b>1930</b> quickly and report at <b>cybercrime.gov.in</b>.</li>
+</ul>
+
+<h2>Quiz</h2>
+<div id="quiz"></div>
+<p id="score" aria-live="polite"></p>
+<button onclick="start()">Restart quiz</button>
+</main>
+<script>
+// [question, options, index of correct option, explanation]
+const Q=[
+["A caller from your \"bank\" asks for your OTP. What do you do?",["Share it quickly","Hang up and call the official number","Share only half"],1,"Banks do not ask for your OTP."],
+["Which address is most suspicious?",["paypal.com","paypal.com.login-check.example","help.paypal.com"],1,"The real domain here is login-check.example."],
+["A site shows a padlock. Is it definitely safe?",["Yes","No"],1,"HTTPS encrypts data but does not prove the owner is honest."],
+["A job offer asks for a registration fee on UPI. This is likely:",["Normal","A scam"],1,"Verify the company and do not pay to get hired."],
+["A friend messages from a new number asking for money. First step?",["Send it","Call their old number"],1,"Confirm through a channel you already trust."]
+];
+let score,done;
+function start(){
+  score=done=0;
+  document.getElementById('score').textContent='';
+  const box=document.getElementById('quiz');
+  box.innerHTML='';
+  Q.forEach(([question,options,answer,why],n)=>{
+    const card=document.createElement('div');card.className='q';
+    const title=document.createElement('b');title.textContent=(n+1)+'. '+question;
+    const note=document.createElement('p');
+    card.append(title);
+    const buttons=options.map((text,i)=>{
+      const b=document.createElement('button');b.textContent=text;
+      b.onclick=()=>{
+        buttons.forEach(x=>x.disabled=true);
+        buttons[answer].className='right';
+        if(i===answer)score++;else b.className='wrong';
+        note.textContent=(i===answer?'Correct. ':'Not quite. ')+why;
+        if(++done===Q.length)document.getElementById('score').textContent='You scored '+score+' out of '+Q.length;
+      };
+      card.append(b);return b;
+    });
+    card.append(note);box.append(card);
+  });
+}
+start();
+</script>
+</body>
+</html>
